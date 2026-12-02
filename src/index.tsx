@@ -11,19 +11,16 @@
 import { BASIC_KEYS, BASIC_MASK_PANEL, BasicPanel } from "./BasicPanel";
 import { initRuntime } from "./rt";
 import type { Line, SafelightAPI } from "./safelight";
-import { BASIC_SETTINGS } from "./settings";
+import { BASIC_SETTINGS, migrateSettings } from "./settings";
 import { basicStages } from "./stages";
-import { basicCss } from "./styles";
 
 export const PANEL_ID = "core.basic";
-export const STYLESHEET_ID = "safelight.basic.styles";
 
 /** The release line: this release's major version (vite.config.ts). */
 export const LINE = __SAFELIGHT_LINE__ as Line;
 
 export function activate(host: SafelightAPI): void {
   initRuntime(host);
-  host.registerStylesheet({ id: STYLESHEET_ID, css: basicCss() });
   for (const stage of basicStages(LINE)) host.registerProcessingStage(stage);
   host.registerPanel({
     id: PANEL_ID,
@@ -34,5 +31,6 @@ export function activate(host: SafelightAPI): void {
     onReset: () => void host.stores.useDevelopStore.getState().resetParams(BASIC_KEYS, "Reset Basic"),
     mask: BASIC_MASK_PANEL,
   });
+  migrateSettings(host);
   host.registerSettings(BASIC_SETTINGS);
 }

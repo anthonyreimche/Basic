@@ -6,11 +6,13 @@
 // The slice of Safelight's extension API this extension touches, mirrored from
 // the app's src/extensions/types.ts, src/catalog/types.ts,
 // src/state/develop-store.ts, src/modules/develop/mask-scope.tsx,
-// src/hooks/use-auto-adjust.ts and src/ui/components/{Panel,Slider,
-// AutoButton}.tsx. Extensions are standalone bundles, so the host's source is
-// not on the type path; React types come from @types/react (dev only).
+// src/hooks/use-auto-adjust.ts, src/extensions/registry.ts,
+// src/extensions/ui-kit.tsx and
+// src/ui/components/{Panel,Slider,AutoButton}.tsx. Extensions are standalone
+// bundles, so the host's source is not on the type path; React types come from
+// @types/react (dev only).
 
-import type { ComponentType, ReactNode } from "react";
+import type { CSSProperties, ComponentType, ReactNode } from "react";
 
 /** A release line: the process version its stage text was written for, and
  *  the extension's major version. */
@@ -83,9 +85,13 @@ export interface PanelContribution {
   mask?: MaskPanelContribution;
 }
 
+export type SettingsField =
+  | { key: string; label: string; hint?: string; type: "boolean"; default: boolean }
+  | { key: string; label: string; hint?: string; type: "select"; default: string; options: { value: string; label: string }[] };
+
 export interface SettingsContribution {
   title?: string;
-  fields: { key: string; label: string; hint?: string; type: "boolean"; default: boolean }[];
+  fields: SettingsField[];
   /** Sort position in Preferences (lower = higher up). */
   order?: number;
   /** Extra words that find this section in the Preferences search. */
@@ -131,11 +137,6 @@ export interface ProcessingStageContribution {
   textures?: { key: string; kind: "photo" }[];
   /** The uniforms' values for a photo (official extensions only). */
   derive?: StageDerive;
-}
-
-export interface StylesheetContribution {
-  id: string;
-  css: string;
 }
 
 export interface PanelProps {
@@ -185,16 +186,23 @@ export interface MaskScope {
   commit(label: string): void;
 }
 
+/** The slice of core's contribution registry this extension reads. */
+export interface RegistryState {
+  /** Slider icons by id, e.g. "core.highlights"; core's Slider draws nothing
+   *  for an id missing here. */
+  sliderIcons: Record<string, { id: string; svg: string }>;
+}
+
 export interface SafelightAPI {
   version: 1;
   extensionId: string;
   react: typeof import("react");
   registerPanel(c: PanelContribution): void;
   registerProcessingStage(c: ProcessingStageContribution): void;
-  registerStylesheet(c: StylesheetContribution): void;
   registerSettings(c: SettingsContribution): void;
   settings: {
     get<T>(key: string, fallback: T): T;
+    set(key: string, value: unknown): void;
     /** Fires when any of this extension's settings change (any window). */
     onChange(cb: (key: string, value: unknown) => void): () => void;
   };
@@ -206,8 +214,17 @@ export interface SafelightAPI {
     /** The develop panels' small Auto button. */
     AutoButton: ComponentType<AutoButtonProps>;
   };
+  /** Core's UI kit. */
+  ui: {
+    /** Vertical flex with a pixel gap. */
+    Stack: ComponentType<{ children: ReactNode; gap?: number; style?: CSSProperties }>;
+  };
   stores: {
     useDevelopStore: StoreApi<DevelopStoreState>;
+  };
+  /** The contribution registry, read-only. A React hook: select one slice. */
+  registry: {
+    use<T>(selector: (s: RegistryState) => T): T;
   };
   develop: {
     /** The mask a PanelContribution.mask component belongs to. */

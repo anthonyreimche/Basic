@@ -5,12 +5,15 @@
 // tone.
 
 import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { act, cleanup, render } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import { LINE, PANEL_ID, STYLESHEET_ID, activate } from "../src/index";
+import { LINE, PANEL_ID, activate } from "../src/index";
 import { React, initRuntime } from "../src/rt";
 import type { Line, ProcessingStageContribution } from "../src/safelight";
-import { BASIC_SETTINGS, DETAIL_SLIDERS } from "../src/settings";
+import { BASIC_SETTINGS, DETAIL_LABELS, DETAIL_SLIDERS } from "../src/settings";
 import {
   BAND_DETAIL_STAGE_ID,
   DISPLAY_STAGE_ID,
@@ -142,7 +145,7 @@ describe("activate", () => {
     expect(PANEL_ID).toBe("core.basic");
     expect(BASIC_MASK_PANEL).toMatchObject({
       order: 10,
-      owns: ["exposure", "contrast", "highlights", "shadows", "whites", "blacks", "saturation", "vibrance"],
+      owns: ["exposure", "contrast", "highlights", "shadows", "whites", "blacks", "vibrance", "saturation"],
     });
   });
 
@@ -153,17 +156,58 @@ describe("activate", () => {
     expect(rig.calls).toEqual([{ resetParams: ALL_KEYS, label: "Reset Basic" }]);
   });
 
-  it("registers the stages of its line, its stylesheet and Preferences ▸ Basic", () => {
+  it("registers the stages of its line and Preferences ▸ Basic", () => {
     const rig = fakeApi();
     activate(rig.api);
     expect(LINE).toBe(Number(manifest.version.split(".")[0]));
     expect(LINE).toBe(3);
     expect(rig.stages.map(text)).toEqual(basicStages(LINE).map(text));
-    expect(rig.stylesheets.map((s) => s.id)).toEqual([STYLESHEET_ID]);
     expect(rig.settingsSections).toEqual([BASIC_SETTINGS]);
     expect(BASIC_SETTINGS.fields).toEqual([
       expect.objectContaining({ key: DETAIL_SLIDERS, type: "boolean", default: false }),
+      expect.objectContaining({
+        key: DETAIL_LABELS,
+        type: "select",
+        default: "short",
+        options: [expect.objectContaining({ value: "short" }), expect.objectContaining({ value: "full" })],
+      }),
     ]);
+  });
+
+  it("offers label choices that speak of what the panel draws, not of icon packs", () => {
+    const labelsField = BASIC_SETTINGS.fields.find((f) => f.key === DETAIL_LABELS);
+    if (labelsField?.type !== "select") throw new Error("Detail slider labels is a select");
+    for (const text of [labelsField.hint ?? "", ...labelsField.options.map((o) => o.label)]) {
+      expect(text).not.toMatch(/icon/i);
+    }
+    expect(labelsField.hint).toMatch(/detail sliders/i);
+  });
+
+  it("stores the earlier auto label choice as Detail, so Preferences shows it instead of a blank select", () => {
+    const rig = fakeApi({ settings: { [DETAIL_SLIDERS]: true, [DETAIL_LABELS]: "auto" } });
+    activate(rig.api);
+    expect(rig.stored).toEqual({ [DETAIL_SLIDERS]: true, [DETAIL_LABELS]: "short" });
+  });
+
+  it("leaves a label choice Preferences offers, or none at all, as it is", () => {
+    for (const settings of [{}, { [DETAIL_LABELS]: "short" }, { [DETAIL_LABELS]: "full" }]) {
+      const rig = fakeApi({ settings });
+      activate(rig.api);
+      expect(rig.stored).toEqual(settings);
+    }
+  });
+
+  it("says in the README that the full detail names may wrap, as Preferences does", () => {
+    const readme = readFileSync(join(dirname(fileURLToPath(import.meta.url)), "..", "README.md"), "utf8").replace(/\s+/g, " ");
+    expect(readme).not.toMatch(/two lines/);
+    expect(readme).toMatch(/full names instead, which may wrap/);
+  });
+
+  it("explains each preference in one short sentence, as other Preferences rows do", () => {
+    for (const { hint } of BASIC_SETTINGS.fields) {
+      expect(hint?.length).toBeLessThanOrEqual(60);
+      expect(hint?.split(/[.;—]/).filter((part) => part.trim()).length).toBe(1);
+    }
   });
 });
 
@@ -194,32 +238,100 @@ describe("the Basic panel", () => {
     ]);
   });
 
-  it("nests each detail slider under its band with the band's icon, when Preferences asks", () => {
+  it("puts each detail slider under its band with the band's icon, when Preferences asks", () => {
     const { rig, view } = panel({ settings: { [DETAIL_SLIDERS]: true } });
-    const sliders = rig.sliders(view.container);
-    expect(sliders.map((s) => [s.label, s.icon])).toEqual([
-      ["Exposure", "core.exposure"],
-      ["Contrast", "core.contrast"],
-      ["Highlights", "core.highlights"],
-      ["Highlight Detail", "core.highlights"],
-      ["Shadows", "core.shadows"],
-      ["Shadow Detail", "core.shadows"],
-      ["Whites", "core.whites"],
-      ["Blacks", "core.blacks"],
-      ["Texture", "core.texture"],
-      ["Clarity", "core.clarity"],
-      ["Dehaze", "core.dehaze"],
-      ["Vibrance", "core.vibrance"],
-      ["Saturation", "core.saturation"],
+    expect(rig.sliders(view.container).map((s) => s.icon)).toEqual([
+      "core.exposure",
+      "core.contrast",
+      "core.highlights",
+      "core.highlights",
+      "core.shadows",
+      "core.shadows",
+      "core.whites",
+      "core.blacks",
+      "core.texture",
+      "core.clarity",
+      "core.dehaze",
+      "core.vibrance",
+      "core.saturation",
     ]);
+  });
+
+  it("labels the detail sliders Detail by default, so every row fits core's label column in a stock profile", () => {
+    const { rig, view } = panel({ settings: { [DETAIL_SLIDERS]: true } });
+    const all = labels(rig, view.container);
+    expect(all.slice(2, 6)).toEqual(["Highlights", "Detail", "Shadows", "Detail"]);
+    for (const label of all) expect(label.length).toBeLessThanOrEqual("Highlights".length);
+  });
+
+  it("reads the earlier auto choice as the short labels", () => {
+    const { rig, view } = panel({ settings: { [DETAIL_SLIDERS]: true, [DETAIL_LABELS]: "auto" } });
+    expect(labels(rig, view.container).slice(2, 6)).toEqual(["Highlights", "Detail", "Shadows", "Detail"]);
+  });
+
+  it("names them in full, each its own, when Preferences asks", () => {
+    const { rig, view } = panel({ settings: { [DETAIL_SLIDERS]: true, [DETAIL_LABELS]: "full" } });
+    const all = labels(rig, view.container);
+    expect(all.slice(2, 6)).toEqual(["Highlights", "Highlight Detail", "Shadows", "Shadow Detail"]);
+    expect(new Set(all).size).toBe(all.length);
+    expect(view.queryAllByRole("group")).toEqual([]);
+  });
+
+  it("gives each short detail slider its band's full name for screen readers and as its tooltip", () => {
+    const { rig, view } = panel({ settings: { [DETAIL_SLIDERS]: true } });
+    for (const [name, key] of [
+      ["Highlight Detail", "highlightDetail"],
+      ["Shadow Detail", "shadowDetail"],
+    ] as const) {
+      const group = view.getByRole("group", { name });
+      expect(group.getAttribute("title")).toBe(name);
+      const [inner] = rig.sliders(group);
+      expect(inner.label).toBe("Detail");
+      act(() => inner.onChange(7));
+      expect(rig.calls.at(-1)).toEqual({ setParam: key, value: 7 });
+    }
+  });
+
+  it("follows the label preference whether or not an icon pack draws the bands' icons", () => {
+    const icons = ["core.highlights", "core.shadows"];
+    const full = panel({ settings: { [DETAIL_SLIDERS]: true, [DETAIL_LABELS]: "full" }, sliderIcons: icons });
+    expect(labels(full.rig, full.view.container)).toContain("Highlight Detail");
+    cleanup();
+    const iconed = panel({ settings: { [DETAIL_SLIDERS]: true }, sliderIcons: icons });
+    expect(labels(iconed.rig, iconed.view.container)).not.toContain("Highlight Detail");
+    cleanup();
+    const short = panel({ settings: { [DETAIL_SLIDERS]: true, [DETAIL_LABELS]: "short" } });
+    expect(labels(short.rig, short.view.container)).not.toContain("Highlight Detail");
+    act(() => short.rig.setSetting(DETAIL_LABELS, "full"));
+    expect(labels(short.rig, short.view.container)).toContain("Shadow Detail");
+  });
+
+  it("commits a detail slider under its band's full name, whatever its label", () => {
+    for (const mode of ["full", "short"]) {
+      cleanup();
+      const { rig, view } = panel({ settings: { [DETAIL_SLIDERS]: true, [DETAIL_LABELS]: mode } });
+      const details = rig.sliders(view.container).filter((s) => /Detail$/.test(s.label));
+      act(() => {
+        for (const s of details) {
+          s.onChange(10);
+          s.onCommit?.();
+        }
+      });
+      expect(rig.calls).toEqual([
+        { setParam: "highlightDetail", value: 10 },
+        { commitEdit: "Highlight Detail" },
+        { setParam: "shadowDetail", value: 10 },
+        { commitEdit: "Shadow Detail" },
+      ]);
+    }
   });
 
   it("follows the preference as it changes", () => {
     const { rig, view } = panel();
     act(() => rig.setSetting(DETAIL_SLIDERS, true));
-    expect(labels(rig, view.container)).toContain("Shadow Detail");
+    expect(labels(rig, view.container)).toContain("Detail");
     act(() => rig.setSetting(DETAIL_SLIDERS, false));
-    expect(labels(rig, view.container)).not.toContain("Shadow Detail");
+    expect(labels(rig, view.container).filter((l) => /Detail$/.test(l))).toEqual([]);
   });
 
   it("gives Exposure stops in tenths, and every other slider -100 to 100", () => {
@@ -228,6 +340,13 @@ describe("the Basic panel", () => {
     expect(exposure).toMatchObject({ value: 1.2, min: -5, max: 5, step: 0.1 });
     for (const s of rest) expect(s).toMatchObject({ min: -100, max: 100, step: 1 });
     expect(rest.find((s) => s.label === "Dehaze")?.value).toBe(30);
+  });
+
+  it("shows each value snapped to its slider's step, as core prints it raw", () => {
+    const { rig, view } = panel({ params: { exposure: 0.37, contrast: 12.6 } });
+    const sliders = rig.sliders(view.container);
+    expect(sliders.find((s) => s.label === "Exposure")?.value).toBe(0.4);
+    expect(sliders.find((s) => s.label === "Contrast")?.value).toBe(13);
   });
 
   it("writes each slider's param and commits it under the slider's name", () => {
@@ -286,8 +405,8 @@ describe("the mask instance", () => {
       "Shadows",
       "Whites",
       "Blacks",
-      "Saturation",
       "Vibrance",
+      "Saturation",
     ]);
     for (const s of sliders) expect(s).toMatchObject({ value: 0, min: -100, max: 100, step: 1, defaultValue: 0 });
     act(() => {
@@ -297,5 +416,23 @@ describe("the mask instance", () => {
     expect(rig.mask.adj.exposure).toBe(25);
     expect(rig.mask.commits).toEqual(["Mask Exposure"]);
     expect(view.container.querySelector("button")).toBeNull();
+  });
+
+  it("lists its sliders in the global panel's order", () => {
+    const rig = fakeApi();
+    initRuntime(rig.api);
+    const Mask = BASIC_MASK_PANEL.component;
+    const mask = rig.sliders(render(<Mask />).container).map((s) => s.label);
+    const global = labels(rig, render(<BasicPanel />).container);
+    expect(mask).toEqual(global.filter((l) => mask.includes(l)));
+  });
+
+  it("shows a fractional mask value snapped to the whole-number step", () => {
+    const rig = fakeApi();
+    rig.mask.adj.highlights = -20.4;
+    initRuntime(rig.api);
+    const Mask = BASIC_MASK_PANEL.component;
+    const view = render(<Mask />);
+    expect(rig.sliders(view.container).find((s) => s.label === "Highlights")?.value).toBe(-20);
   });
 });

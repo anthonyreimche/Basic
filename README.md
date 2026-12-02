@@ -3,16 +3,18 @@
 The Develop **Basic** panel: Exposure, Contrast, Highlights, Shadows, Whites,
 Blacks, Texture, Clarity, Dehaze, Vibrance and Saturation, with Auto Tone.
 
-- **Auto** sets Exposure, Contrast, Highlights, Shadows, Whites and Blacks
-  from the photo's histogram, as one Undo step. It waits for the photo's
-  first rendered frame.
+- **Auto** sets Exposure, Whites and Blacks from the photo's histogram, and
+  pulls Highlights or Shadows back when they clip, as one Undo step. It
+  leaves Contrast alone. It waits for the photo's first rendered frame.
 - **Exposure** runs from −5 to +5 stops in tenths; every other slider from
   −100 to 100. Double-click a slider to put it back.
-- **Highlight Detail** and **Shadow Detail** add or soften fine detail in
-  the bright and dark bands. They are off by default; turn them on in
-  Preferences ▸ Basic.
+- **Highlight Detail** under Highlights and **Shadow Detail** under Shadows
+  add or soften fine detail in the bright and dark bands. They are off by
+  default; turn them on in Preferences ▸ Basic. Each is labelled **Detail**
+  so its row fits the label column; Preferences ▸ Basic can show the full
+  names instead, which may wrap.
 - Masks get relative Exposure, Contrast, Highlights, Shadows, Whites, Blacks,
-  Saturation and Vibrance of their own.
+  Vibrance and Saturation of their own.
 
 Right-click the panel's header and choose **Reset to defaults** to put every
 slider back as one step.

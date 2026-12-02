@@ -1,9 +1,11 @@
 // A stand-in Safelight API over real React and zustand. The develop store holds
 // Basic's thirteen params and whether a frame has a histogram, the way core's
 // does, and records every write; the extension's settings and the Auto Tone
-// runs are kept as core would keep them. Core's Panel draws its children, and
-// core's Slider and AutoButton are stubs that keep the props they were last
-// rendered with, so a test can drive them the way the real ones would.
+// runs are kept as core would keep them. The registry holds the slider icons a
+// test names, as an icon pack would register them; a stock profile has none. Core's Panel and the kit's Stack draw
+// their children, and core's Slider and AutoButton are stubs that keep the
+// props they were last rendered with, so a test can drive them the way the
+// real ones would.
 
 import * as React from "react";
 import { create } from "zustand";
@@ -16,11 +18,11 @@ import type {
   PanelContribution,
   PanelProps,
   ProcessingStageContribution,
+  RegistryState,
   SafelightAPI,
   SettingsContribution,
   SliderProps,
   StoreApi,
-  StylesheetContribution,
 } from "../../src/safelight";
 
 export type DevelopCall =
@@ -63,10 +65,11 @@ export interface Rig {
   autoTones: number;
   panels: PanelContribution[];
   stages: ProcessingStageContribution[];
-  stylesheets: StylesheetContribution[];
   settingsSections: SettingsContribution[];
   /** Change one of this extension's settings, as Preferences would. */
   setSetting(key: string, value: unknown): void;
+  /** The settings as stored, after every write. */
+  stored: Record<string, unknown>;
   /** The latest props of each slider drawn in `root`, in document order. */
   sliders(root: ParentNode): SliderProps[];
   /** The props core's AutoButton was last rendered with. */
@@ -78,16 +81,19 @@ export function fakeApi({
   histogram = true,
   params = {} as Partial<DevelopParams>,
   settings = {} as Record<string, unknown>,
+  sliderIcons = [] as string[],
 } = {}): Rig {
   const calls: DevelopCall[] = [];
   const panels: PanelContribution[] = [];
   const stages: ProcessingStageContribution[] = [];
-  const stylesheets: StylesheetContribution[] = [];
   const settingsSections: SettingsContribution[] = [];
   const stored = { ...settings };
   const settingListeners = new Set<(key: string, value: unknown) => void>();
   const mask: Rig["mask"] = { adj: { ...NO_MASK_TONE }, commits: [] };
   const maskStore = create<{ adj: MaskTone }>(() => ({ adj: mask.adj }));
+  const registry = create<RegistryState>(() => ({
+    sliderIcons: Object.fromEntries(sliderIcons.map((id) => [id, { id, svg: "<svg></svg>" }])),
+  }));
   const sliderProps = new Map<number, SliderProps>();
   let nextSlider = 0;
   let lastAuto: AutoButtonProps | null = null;
@@ -130,8 +136,8 @@ export function fakeApi({
     autoTones: 0,
     panels,
     stages,
-    stylesheets,
     settingsSections,
+    stored,
     setSetting: (key, value) => {
       stored[key] = value;
       for (const cb of settingListeners) cb(key, value);
@@ -155,17 +161,19 @@ export function fakeApi({
     react: React,
     registerPanel: (c) => void panels.push(c),
     registerProcessingStage: (c) => void stages.push(c),
-    registerStylesheet: (c) => void stylesheets.push(c),
     registerSettings: (c) => void settingsSections.push(c),
     settings: {
       get: <T>(key: string, fallback: T): T => (key in stored ? (stored[key] as T) : fallback),
+      set: (key, value) => rig.setSetting(key, value),
       onChange: (cb) => {
         settingListeners.add(cb);
         return () => void settingListeners.delete(cb);
       },
     },
     components: { Panel, Slider, AutoButton },
+    ui: { Stack: ({ children }) => React.createElement("div", null, children) },
     stores: { useDevelopStore: develop },
+    registry: { use: (selector) => registry(selector) },
     develop: {
       useMaskScope: (): MaskScope => {
         const adj = maskStore((s) => s.adj);
