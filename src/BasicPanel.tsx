@@ -77,7 +77,8 @@ export function BasicPanel() {
       <AutoButton onClick={() => void api.develop.autoAdjust.tone()} disabled={!hasHistogram} title="Auto tone" />
       <Stack gap={2}>
         {SLIDERS.filter((s) => showDetail || !s.detail).map((s) => {
-          const step = s.key === "exposure" ? 0.1 : 1;
+          const exposure = s.key === "exposure";
+          const step = exposure ? 0.1 : 1;
           const label = fullLabels ? s.label : (s.short ?? s.label);
           const short = label !== s.label;
           const slider = (
@@ -86,9 +87,11 @@ export function BasicPanel() {
               icon={s.icon ?? `core.${s.key}`}
               label={label}
               value={snapToStep(params[s.key], step)}
-              min={s.key === "exposure" ? -5 : -100}
-              max={s.key === "exposure" ? 5 : 100}
+              min={exposure ? -5 : -100}
+              max={exposure ? 5 : 100}
               step={step}
+              // Typing Exposure past ±5 stops reaches what the track can't.
+              allowOverRange={exposure || undefined}
               onChange={(v) => setParam(s.key, v)}
               onCommit={() => void commitEdit(s.label)}
             />

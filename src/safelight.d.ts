@@ -156,6 +156,9 @@ export interface SliderProps {
   /** Slider-icon contribution id, e.g. "core.exposure"; themes and
    *  extensions register the icons. */
   icon?: string;
+  /** Lets a value typed into the box go past `min` and `max`, shown red.
+   *  Needs Safelight 3.2.10; older builds keep every typed value. */
+  allowOverRange?: boolean;
   onChange(value: number): void;
   onCommit?(): void;
 }

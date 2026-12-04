@@ -342,6 +342,13 @@ describe("the Basic panel", () => {
     expect(rest.find((s) => s.label === "Dehaze")?.value).toBe(30);
   });
 
+  it("lets only Exposure take a typed value past its track", () => {
+    const { rig, view } = panel({ settings: { [DETAIL_SLIDERS]: true } });
+    const [exposure, ...rest] = rig.sliders(view.container);
+    expect(exposure.allowOverRange).toBe(true);
+    for (const s of rest) expect(s.allowOverRange).toBeUndefined();
+  });
+
   it("shows each value snapped to its slider's step, as core prints it raw", () => {
     const { rig, view } = panel({ params: { exposure: 0.37, contrast: 12.6 } });
     const sliders = rig.sliders(view.container);

@@ -116,23 +116,24 @@ function d() {
 		disabled: !h,
 		title: "Auto tone"
 	}), /* @__PURE__ */ e.createElement(c, { gap: 2 }, s.filter((e) => g || !e.detail).map((t) => {
-		let n = t.key === "exposure" ? .1 : 1, r = _ ? t.label : t.short ?? t.label, i = r !== t.label, o = /* @__PURE__ */ e.createElement(a, {
+		let n = t.key === "exposure", r = n ? .1 : 1, i = _ ? t.label : t.short ?? t.label, o = i !== t.label, s = /* @__PURE__ */ e.createElement(a, {
 			key: t.key,
 			icon: t.icon ?? `core.${t.key}`,
-			label: r,
-			value: l(f[t.key], n),
-			min: t.key === "exposure" ? -5 : -100,
-			max: t.key === "exposure" ? 5 : 100,
-			step: n,
+			label: i,
+			value: l(f[t.key], r),
+			min: n ? -5 : -100,
+			max: n ? 5 : 100,
+			step: r,
+			allowOverRange: n || void 0,
 			onChange: (e) => p(t.key, e),
 			onCommit: () => void m(t.label)
 		});
-		return i ? /* @__PURE__ */ e.createElement("div", {
+		return o ? /* @__PURE__ */ e.createElement("div", {
 			key: t.key,
 			role: "group",
 			"aria-label": t.label,
 			title: t.label
-		}, o) : o;
+		}, s) : s;
 	})));
 }
 var f = [
