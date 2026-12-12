@@ -1,0 +1,23 @@
+{
+  "Basic": "Grundeinstellungen",
+  "Highlight & shadow detail sliders": "Regler für Lichter- und Tiefendetails",
+  "Adds a Detail slider under Highlights and under Shadows.": "Fügt unter „Lichter“ und unter „Tiefen“ je einen Regler „Details“ hinzu.",
+  "Detail slider labels": "Beschriftung der Detailregler",
+  "Applies while the detail sliders are shown.": "Gilt, während die Detailregler angezeigt werden.",
+  "Detail": "Details",
+  "Highlight Detail, Shadow Detail (may wrap)": "Lichterdetails, Tiefendetails (ggf. umbrochen)",
+  "Exposure": "Belichtung",
+  "Contrast": "Kontrast",
+  "Highlights": "Lichter",
+  "Highlight Detail": "Lichterdetails",
+  "Shadows": "Tiefen",
+  "Shadow Detail": "Tiefendetails",
+  "Whites": "Weiß",
+  "Blacks": "Schwarz",
+  "Texture": "Textur",
+  "Clarity": "Klarheit",
+  "Dehaze": "Dunst entfernen",
+  "Vibrance": "Dynamik",
+  "Saturation": "Sättigung",
+  "Auto tone": "Auto-Tonwert"
+}

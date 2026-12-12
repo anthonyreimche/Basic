@@ -110,16 +110,19 @@ function u(n, r) {
 	return e.useEffect(() => t.settings.onChange(() => o(i())), []), a;
 }
 function d() {
-	let { Panel: n, Slider: a, AutoButton: o } = t.components, { Stack: c } = t.ui, d = t.stores.useDevelopStore, f = d((e) => e.params), p = d((e) => e.setParam), m = d((e) => e.commitEdit), h = d((e) => e.histogram != null), g = u(r, !1), _ = u(i, "short") === "full";
-	return /* @__PURE__ */ e.createElement(n, { title: "Basic" }, /* @__PURE__ */ e.createElement(o, {
+	let { Panel: n, Slider: a, AutoButton: o } = t.components, { Stack: c } = t.ui, d = t.stores.useDevelopStore, f = d((e) => e.params), p = d((e) => e.setParam), m = d((e) => e.commitEdit), h = d((e) => e.histogram != null), g = u(r, !1), _ = u(i, "short") === "full", v = t.i18n.useT();
+	return /* @__PURE__ */ e.createElement(n, {
+		id: "Basic",
+		title: v("Basic")
+	}, /* @__PURE__ */ e.createElement(o, {
 		onClick: () => void t.develop.autoAdjust.tone(),
 		disabled: !h,
-		title: "Auto tone"
+		title: v("Auto tone")
 	}), /* @__PURE__ */ e.createElement(c, { gap: 2 }, s.filter((e) => g || !e.detail).map((t) => {
 		let n = t.key === "exposure", r = n ? .1 : 1, i = _ ? t.label : t.short ?? t.label, o = i !== t.label, s = /* @__PURE__ */ e.createElement(a, {
 			key: t.key,
 			icon: t.icon ?? `core.${t.key}`,
-			label: i,
+			label: v(i),
 			value: l(f[t.key], r),
 			min: n ? -5 : -100,
 			max: n ? 5 : 100,
@@ -131,8 +134,8 @@ function d() {
 		return o ? /* @__PURE__ */ e.createElement("div", {
 			key: t.key,
 			role: "group",
-			"aria-label": t.label,
-			title: t.label
+			"aria-label": v(t.label),
+			title: v(t.label)
 		}, s) : s;
 	})));
 }
@@ -171,10 +174,10 @@ var f = [
 	}
 ];
 function p() {
-	let { Slider: n } = t.components, { Stack: r } = t.ui, i = t.develop.useMaskScope();
+	let { Slider: n } = t.components, { Stack: r } = t.ui, i = t.develop.useMaskScope(), a = t.i18n.useT();
 	return /* @__PURE__ */ e.createElement(r, { gap: 2 }, f.map((t) => /* @__PURE__ */ e.createElement(n, {
 		key: t.key,
-		label: t.label,
+		label: a(t.label),
 		value: l(i.adj[t.key], 1),
 		min: -100,
 		max: 100,

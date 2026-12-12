@@ -71,10 +71,11 @@ export function BasicPanel() {
   const hasHistogram = useDevelopStore((s) => s.histogram != null);
   const showDetail = useSetting(DETAIL_SLIDERS, false);
   const fullLabels = useSetting<DetailLabels>(DETAIL_LABELS, "short") === "full";
+  const t = api.i18n.useT();
 
   return (
-    <Panel title="Basic">
-      <AutoButton onClick={() => void api.develop.autoAdjust.tone()} disabled={!hasHistogram} title="Auto tone" />
+    <Panel id="Basic" title={t("Basic")}>
+      <AutoButton onClick={() => void api.develop.autoAdjust.tone()} disabled={!hasHistogram} title={t("Auto tone")} />
       <Stack gap={2}>
         {SLIDERS.filter((s) => showDetail || !s.detail).map((s) => {
           const exposure = s.key === "exposure";
@@ -85,7 +86,7 @@ export function BasicPanel() {
             <Slider
               key={s.key}
               icon={s.icon ?? `core.${s.key}`}
-              label={label}
+              label={t(label)}
               value={snapToStep(params[s.key], step)}
               min={exposure ? -5 : -100}
               max={exposure ? 5 : 100}
@@ -93,6 +94,7 @@ export function BasicPanel() {
               // Typing Exposure past ±5 stops reaches what the track can't.
               allowOverRange={exposure || undefined}
               onChange={(v) => setParam(s.key, v)}
+              // Undo's step names are stored with the edit, so they stay English.
               onCommit={() => void commitEdit(s.label)}
             />
           );
@@ -102,7 +104,7 @@ export function BasicPanel() {
           // The tooltip shows over the label and value; the track keeps
           // core's drag hint.
           return short ? (
-            <div key={s.key} role="group" aria-label={s.label} title={s.label}>
+            <div key={s.key} role="group" aria-label={t(s.label)} title={t(s.label)}>
               {slider}
             </div>
           ) : (
@@ -133,12 +135,13 @@ function BasicMaskPanel() {
   const { Slider } = api.components;
   const { Stack } = api.ui;
   const scope = api.develop.useMaskScope();
+  const t = api.i18n.useT();
   return (
     <Stack gap={2}>
       {MASK_SLIDERS.map((s) => (
         <Slider
           key={s.key}
-          label={s.label}
+          label={t(s.label)}
           value={snapToStep(scope.adj[s.key], 1)}
           min={-100}
           max={100}

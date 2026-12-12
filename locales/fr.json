@@ -1,0 +1,23 @@
+{
+  "Basic": "Réglages de base",
+  "Highlight & shadow detail sliders": "Curseurs de détail des hautes lumières et des ombres",
+  "Adds a Detail slider under Highlights and under Shadows.": "Ajoute un curseur Détail sous Hautes lumières et sous Ombres.",
+  "Detail slider labels": "Libellés des curseurs de détail",
+  "Applies while the detail sliders are shown.": "S'applique lorsque les curseurs de détail sont affichés.",
+  "Detail": "Détail",
+  "Highlight Detail, Shadow Detail (may wrap)": "Détail des hautes lumières, Détail des ombres (peut passer à la ligne)",
+  "Exposure": "Exposition",
+  "Contrast": "Contraste",
+  "Highlights": "Hautes lumières",
+  "Highlight Detail": "Détail des hautes lumières",
+  "Shadows": "Ombres",
+  "Shadow Detail": "Détail des ombres",
+  "Whites": "Blancs",
+  "Blacks": "Noirs",
+  "Texture": "Texture",
+  "Clarity": "Clarté",
+  "Dehaze": "Correction du voile",
+  "Vibrance": "Vibrance",
+  "Saturation": "Saturation",
+  "Auto tone": "Tonalité auto"
+}

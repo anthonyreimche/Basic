@@ -75,14 +75,27 @@ export interface Rig {
   /** The props core's AutoButton was last rendered with. */
   auto(): AutoButtonProps;
   mask: { adj: MaskTone; commits: string[] };
+  /** Every key the extension asked api.i18n for, in any language. */
+  asked: Set<string>;
 }
+
+/** Fills `{name}` placeholders the way core does; plural forms aren't needed here. */
+const fill = (text: string, values?: Readonly<Record<string, string | number>>): string =>
+  text.replace(/\{(\w+)\}/g, (token, name: string) => (values?.[name] === undefined ? token : String(values[name])));
 
 export function fakeApi({
   histogram = true,
   params = {} as Partial<DevelopParams>,
   settings = {} as Record<string, unknown>,
   sliderIcons = [] as string[],
+  language = "en",
+  messages = {} as Record<string, string>,
 } = {}): Rig {
+  const asked = new Set<string>();
+  const t = (key: string, values?: Readonly<Record<string, string | number>>): string => {
+    asked.add(key);
+    return fill(messages[key] ?? key, values);
+  };
   const calls: DevelopCall[] = [];
   const panels: PanelContribution[] = [];
   const stages: ProcessingStageContribution[] = [];
@@ -153,6 +166,7 @@ export function fakeApi({
       return lastAuto;
     },
     mask,
+    asked,
   };
 
   rig.api = {
@@ -169,6 +183,13 @@ export function fakeApi({
         settingListeners.add(cb);
         return () => void settingListeners.delete(cb);
       },
+    },
+    i18n: {
+      t,
+      useT: () => t,
+      language: () => language,
+      useLanguage: () => language,
+      onChange: () => () => {},
     },
     components: { Panel, Slider, AutoButton },
     ui: { Stack: ({ children }) => React.createElement("div", null, children) },

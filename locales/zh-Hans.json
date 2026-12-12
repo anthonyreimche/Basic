@@ -1,0 +1,23 @@
+{
+  "Basic": "基本",
+  "Highlight & shadow detail sliders": "高光和阴影细节滑块",
+  "Adds a Detail slider under Highlights and under Shadows.": "在“高光”和“阴影”下方各添加一个“细节”滑块。",
+  "Detail slider labels": "细节滑块标签",
+  "Applies while the detail sliders are shown.": "显示细节滑块时生效。",
+  "Detail": "细节",
+  "Highlight Detail, Shadow Detail (may wrap)": "高光细节、阴影细节（可能换行）",
+  "Exposure": "曝光",
+  "Contrast": "对比度",
+  "Highlights": "高光",
+  "Highlight Detail": "高光细节",
+  "Shadows": "阴影",
+  "Shadow Detail": "阴影细节",
+  "Whites": "白色色阶",
+  "Blacks": "黑色色阶",
+  "Texture": "纹理",
+  "Clarity": "清晰度",
+  "Dehaze": "去朦胧",
+  "Vibrance": "自然饱和度",
+  "Saturation": "饱和度",
+  "Auto tone": "自动色调"
+}

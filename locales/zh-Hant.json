@@ -1,0 +1,23 @@
+{
+  "Basic": "基本",
+  "Highlight & shadow detail sliders": "亮部和陰影細節滑桿",
+  "Adds a Detail slider under Highlights and under Shadows.": "在「亮部」和「陰影」下方各加入一個「細節」滑桿。",
+  "Detail slider labels": "細節滑桿標籤",
+  "Applies while the detail sliders are shown.": "顯示細節滑桿時套用。",
+  "Detail": "細節",
+  "Highlight Detail, Shadow Detail (may wrap)": "亮部細節、陰影細節（可能換行）",
+  "Exposure": "曝光",
+  "Contrast": "對比",
+  "Highlights": "亮部",
+  "Highlight Detail": "亮部細節",
+  "Shadows": "陰影",
+  "Shadow Detail": "陰影細節",
+  "Whites": "白色",
+  "Blacks": "黑色",
+  "Texture": "紋理",
+  "Clarity": "清晰度",
+  "Dehaze": "去朦朧",
+  "Vibrance": "自然飽和度",
+  "Saturation": "飽和度",
+  "Auto tone": "自動色調"
+}
